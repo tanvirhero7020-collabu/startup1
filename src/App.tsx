@@ -343,13 +343,27 @@ function StoreApp() {
     let cancelled = false;
     void testConnection();
 
+    let fsSettingsLoaded = false;
+
     fetch('/api/storefront')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled || !data) return;
         if (Array.isArray(data.products)) setProducts(normalizeProducts(data.products));
         if (Array.isArray(data.reviews)) setReviews(data.reviews);
-        if (data.settings) setSettings(normalizeSettings(data.settings));
+        if (data.settings && !fsSettingsLoaded) {
+          setSettings((prev) =>
+            normalizeSettings({
+              ...data.settings,
+              ...(prev.facebookPixelId && !data.settings.facebookPixelId
+                ? {
+                    facebookPixelId: prev.facebookPixelId,
+                    facebookPixelEnabled: prev.facebookPixelEnabled,
+                  }
+                : {}),
+            }),
+          );
+        }
       })
       .catch(() => {});
 
@@ -373,6 +387,7 @@ function StoreApp() {
         });
       }
       if (fsSettings) {
+        fsSettingsLoaded = true;
         setSettings((prev) => normalizeSettings({...prev, ...fsSettings}));
       }
     });
@@ -922,6 +937,7 @@ function StoreApp() {
     recordPixelEvent('ViewContent', `${product.name} (৳${product.price})`, {
       content_name: product.name,
       content_ids: [product.sku],
+      content_type: 'product',
       value: product.price,
       currency: 'BDT',
     });
@@ -949,7 +965,9 @@ function StoreApp() {
     });
     setToastMessage(`Added ${product.name} to cart`);
     recordPixelEvent('AddToCart', `${quantity}× ${product.name}`, {
+      content_name: product.name,
       content_ids: [product.sku],
+      content_type: 'product',
       value: product.price * quantity,
       currency: 'BDT',
     });
@@ -960,6 +978,9 @@ function StoreApp() {
     setCartInitialStep('checkout');
     setCartOpen(true);
     recordPixelEvent('InitiateCheckout', `${product.name}`, {
+      content_ids: [product.sku],
+      content_type: 'product',
+      num_items: quantity,
       value: product.price * quantity,
       currency: 'BDT',
     });
@@ -1014,6 +1035,9 @@ function StoreApp() {
     }
     setCart([]);
     recordPixelEvent('Purchase', `Order ${order.id} · ৳${order.total}`, {
+      content_ids: order.items.map((item) => item.productId),
+      content_type: 'product',
+      num_items: order.items.reduce((sum, item) => sum + item.quantity, 0),
       value: order.total,
       currency: 'BDT',
     });
@@ -1210,6 +1234,9 @@ function StoreApp() {
           setCartOpen(true);
           if (cart.length > 0) {
             recordPixelEvent('InitiateCheckout', `${cartCount} items in cart`, {
+              content_ids: cart.map((item) => item.productId),
+              content_type: 'product',
+              num_items: cartCount,
               currency: 'BDT',
             });
           }

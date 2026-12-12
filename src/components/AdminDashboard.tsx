@@ -720,7 +720,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         {/* Main Workspace Viewport */}
         <div className="lg:col-span-9 space-y-5 sm:space-y-6 min-w-0">
-          {!firebaseAdminSignedIn && onAdminGoogleSignIn && (activeTab === 'overview' || activeTab === 'orders') && (
+          {!firebaseAdminSignedIn && onAdminGoogleSignIn && (activeTab === 'overview' || activeTab === 'orders' || activeTab === 'pixel') && (
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-3">
                 <span className="w-9 h-9 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">

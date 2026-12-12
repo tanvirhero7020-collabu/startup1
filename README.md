@@ -43,8 +43,23 @@ Full-stack e-commerce storefront and seller admin dashboard built with React, Vi
    - **Secret** `GCP_SA_KEY`: Google Cloud service account JSON key with Cloud Run Admin, Cloud Build Editor, and Service Account User roles
 2. Every push to `main` (or manual workflow run) automatically typechecks, builds the app, and deploys to Cloud Run.
 
+### 4. Cloudflare (`wrangler.toml`, `functions/api/[[path]].ts`, & `public/_headers`)
+
+#### Option A: Cloudflare Custom Domain + CDN in front of Google Cloud Run (Recommended)
+1. Map your custom domain to your Cloud Run service in Google Cloud Console (`Cloud Run → Integrations / Custom Domains`).
+2. Add the DNS record in Cloudflare with **Proxy status = Proxied (orange cloud)** and set **SSL/TLS → Overview** to **Full (strict)**.
+3. `server.ts` already sends `Cloudflare-CDN-Cache-Control: no-store` for `/api/*` while caching static `/assets/*` at Cloudflare's edge.
+
+#### Option B: Cloudflare Pages + Cloud Run API Proxy
+1. Connect this repository in **Cloudflare Dashboard → Workers & Pages → Create → Pages**:
+   - **Build command:** `npm run build`
+   - **Build output directory:** `dist`
+2. In Cloudflare Pages **Settings → Environment variables**, add:
+   - `BACKEND_URL`: Your deployed Google Cloud Run URL (e.g. `https://startup-store-...run.app`)
+3. `functions/api/[[path]].ts` forwards `/api/*` requests directly to `BACKEND_URL`, and `public/_headers` optimizes edge caching.
+
 ### Firebase Google Login Domain Setup
-After deploying to a new Cloud Run URL (`*.run.app`) or custom domain, add that domain under **Authentication → Settings → Authorized domains** in Firebase Console:
+After deploying to a new Cloud Run URL (`*.run.app`), Cloudflare Pages (`*.pages.dev`), or custom domain, add that domain under **Authentication → Settings → Authorized domains** in Firebase Console:
 `https://console.firebase.google.com/project/gen-lang-client-0437948103/authentication/settings`
 
 ### Mobile SMS Notifications

@@ -1,0 +1,7 @@
+name = "startup-store"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"
+
+[vars]
+# Set your Google Cloud Run backend URL in Cloudflare Pages -> Settings -> Environment variables
+# BACKEND_URL = "https://your-cloud-run-service.asia-southeast1.run.app"
