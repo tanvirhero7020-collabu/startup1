@@ -1,0 +1,503 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Basic user account profile document without sensitive PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "UserPrivateState": {
+      "title": "UserPrivateState",
+      "description": "Isolated user PII and synced shopping cart and wishlist state.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "wishlistIds": {
+          "type": "array",
+          "description": "Bounded list of saved product IDs (max 50)."
+        },
+        "cart": {
+          "type": "array",
+          "description": "Bounded list of cart items (max 50)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "wishlistIds", "cart", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Storefront catalog item managed by store administrators.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sku": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "brand": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "accessories",
+            "beauty",
+            "electronics",
+            "fitness",
+            "groceries",
+            "health-care",
+            "home-living",
+            "kitchen-items",
+            "mens-fashion",
+            "mother-baby",
+            "sports-item",
+            "toys-products",
+            "watches",
+            "womens-fashion"
+          ]
+        },
+        "categoryLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "price": {
+          "type": "number"
+        },
+        "originalPrice": {
+          "type": "number"
+        },
+        "stockCount": {
+          "type": "number"
+        },
+        "stockStatus": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "deliveryType": {
+          "type": "string",
+          "enum": ["paid", "free"]
+        },
+        "isFlashSale": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "highlights": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "sku",
+        "name",
+        "brand",
+        "category",
+        "categoryLabel",
+        "price",
+        "stockCount",
+        "stockStatus",
+        "deliveryType",
+        "description",
+        "highlights",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProductReview": {
+      "title": "ProductReview",
+      "description": "Verified customer review for a storefront product.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "rating": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "verifiedPurchase": {
+          "type": "boolean"
+        },
+        "createdAtLabel": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "adminReply": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "productId",
+        "userUid",
+        "author",
+        "rating",
+        "title",
+        "comment",
+        "verifiedPurchase",
+        "createdAtLabel",
+        "createdAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order record containing isolated delivery PII and bounded line items.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAtLabel": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32
+        },
+        "address": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 400
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "deliveryArea": {
+          "type": "string",
+          "enum": ["inside_dhaka", "outside_dhaka"]
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["cod", "prepay"]
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "discount": {
+          "type": "number"
+        },
+        "deliveryFee": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Confirmed", "Packing", "Out for Delivery", "Delivered", "Cancelled"]
+        },
+        "items": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userUid",
+        "createdAtLabel",
+        "customerName",
+        "phone",
+        "address",
+        "city",
+        "deliveryArea",
+        "paymentMethod",
+        "subtotal",
+        "discount",
+        "deliveryFee",
+        "total",
+        "status",
+        "items",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PromoCode": {
+      "title": "PromoCode",
+      "description": "Store promotional coupon managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "discountType": {
+          "type": "string",
+          "enum": ["percentage", "fixed"]
+        },
+        "discountValue": {
+          "type": "number"
+        },
+        "minOrderAmount": {
+          "type": "number"
+        },
+        "usedCount": {
+          "type": "number"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "description",
+        "discountType",
+        "discountValue",
+        "minOrderAmount",
+        "usedCount",
+        "isActive",
+        "createdAt"
+      ]
+    },
+    "PublicStoreSettings": {
+      "title": "PublicStoreSettings",
+      "description": "Public storefront branding and delivery fee settings (no secrets).",
+      "type": "object",
+      "properties": {
+        "shopName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "shopTagline": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "insideDhakaFee": {
+          "type": "number"
+        },
+        "outsideDhakaFee": {
+          "type": "number"
+        },
+        "freeDeliveryThreshold": {
+          "type": "number"
+        },
+        "enableFreeDeliveryThreshold": {
+          "type": "boolean"
+        },
+        "supportPhone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "facebookPixelId": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "facebookPixelEnabled": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "shopName",
+        "shopTagline",
+        "insideDhakaFee",
+        "outsideDhakaFee",
+        "freeDeliveryThreshold",
+        "enableFreeDeliveryThreshold",
+        "supportPhone",
+        "whatsappNumber",
+        "facebookPixelId",
+        "facebookPixelEnabled",
+        "updatedAt"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Administrator privilege marker document keyed by user UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Basic user profile keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/private/{stateId}": {
+      "schema": {
+        "$ref": "#/entities/UserPrivateState"
+      },
+      "description": "Private user PII (email) and persisted cart/wishlist state."
+    },
+    "/products/{productId}": {
+      "schema": {
+        "$ref": "#/entities/Product"
+      },
+      "description": "Public storefront product catalog."
+    },
+    "/reviews/{reviewId}": {
+      "schema": {
+        "$ref": "#/entities/ProductReview"
+      },
+      "description": "Customer product reviews linked to products."
+    },
+    "/orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/Order"
+      },
+      "description": "Customer orders isolated by userUid or admin privilege."
+    },
+    "/promoCodes/{promoId}": {
+      "schema": {
+        "$ref": "#/entities/PromoCode"
+      },
+      "description": "Promotional discount codes managed by admins."
+    },
+    "/settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/PublicStoreSettings"
+      },
+      "description": "Public storefront configuration."
+    },
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "#/entities/AdminRole"
+      },
+      "description": "Admin role documents used for RBAC checks."
+    }
+  }
+}

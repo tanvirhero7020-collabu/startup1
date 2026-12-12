@@ -1,0 +1,6 @@
+{
+  "name": "startup",
+  "description": "Curated multi-category online storefront for fashion, beauty, electronics, fitness, groceries, and home living with fast delivery and cash on delivery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
