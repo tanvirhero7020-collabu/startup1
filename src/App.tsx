@@ -1349,8 +1349,6 @@ function StoreApp() {
               }}
             />
 
-            <FestiveBanner onSelectCategory={handleSelectCategory} />
-
             <FlashSaleSection
               products={products}
               wishlistIds={wishlistIds}
@@ -1362,6 +1360,8 @@ function StoreApp() {
                 scrollToCatalog();
               }}
             />
+
+            <FestiveBanner onSelectCategory={handleSelectCategory} />
 
             <CategoryStrip
               selectedCategory={selectedCategory}
